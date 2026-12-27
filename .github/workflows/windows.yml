@@ -1,0 +1,32 @@
+name: Compila per Windows
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sorgenti di OBS 33.0.0
+        run: git clone --recursive --depth 1 --shallow-submodules --branch 33.0.0 https://github.com/obsproject/obs-studio.git C:\obs-studio
+      - name: File di sviluppo di OBS
+        working-directory: C:\obs-studio
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cmake --preset windows-x64
+          cmake --build build_x64 --config RelWithDebInfo --target obs-frontend-api
+          cmake --install build_x64 --config RelWithDebInfo --component Development --prefix C:\obs-sdk
+      - name: Compila OUPM
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $deps = Get-ChildItem C:\obs-studio\.deps -Directory | Where-Object Name -NotMatch 'arm64' | ForEach-Object FullName
+          $prefix = (@('C:\obs-sdk') + $deps) -join ';'
+          cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$prefix"
+          cmake --build build --config RelWithDebInfo
+          cmake --install build --config RelWithDebInfo --prefix dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oupm-windows-x64
+          path: dist
+          if-no-files-found: error
