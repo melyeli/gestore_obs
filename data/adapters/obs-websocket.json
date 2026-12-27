@@ -1,0 +1,9 @@
+{
+  "module": "obs-websocket",
+  "name": "obs-websocket",
+  "description": "La configurazione resta nella finestra originale del plugin.",
+  "actions": [
+    { "label": "Apri impostazioni WebSocket", "type": "menu",
+      "target": ["WebSocket Server Settings", "Impostazioni del server WebSocket", "obs-websocket Settings"] }
+  ]
+}
